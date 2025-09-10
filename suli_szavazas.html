@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Tantárgy Szavazás (szavazas)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .subject {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px auto;
+      max-width: 500px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .subject button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .subject button:hover {
+      background: #0056b3;
+    }
+    .subject button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .votes {
+      font-weight: bold;
+      margin-left: 10px;
+    }
+    .voted-info {
+      text-align: center;
+      font-style: italic;
+      margin-top: 20px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Szavazz a kedvenc tantárgyadra! (5–8. osztály)</h1>
+
+  <div id="subject-list"></div>
+  <div class="voted-info" id="voted-info"></div>
+
+  <script>
+    const subjects = [
+      "Magyar nyelv",
+      "Matematika",
+      "Történelem",
+      "Földrajz",
+      "Biológia",
+      "Fizika",
+      "Kémia",
+      "Informatika",
+      "Idegen nyelv (angol)",
+      "Ének-zene",
+      "Rajz",
+      "Testnevelés",
+      "Technika",
+      "Irodalom"
+    ];
+
+    const subjectList = document.getElementById("subject-list");
+    const votedInfo = document.getElementById("voted-info");
+
+    function loadVotes() {
+      return JSON.parse(localStorage.getItem("votes")) || {};
+    }
+
+    function saveVotes(votes) {
+      localStorage.setItem("votes", JSON.stringify(votes));
+    }
+
+    function getUserVote() {
+      return localStorage.getItem("userVote");
+    }
+
+    function setUserVote(subject) {
+      localStorage.setItem("userVote", subject);
+    }
+
+    function renderSubjects() {
+      const votes = loadVotes();
+      const userVote = getUserVote();
+      subjectList.innerHTML = "";
+
+      subjects.forEach(subject => {
+        const voteCount = votes[subject] || 0;
+
+        const div = document.createElement("div");
+        div.className = "subject";
+
+        const button = document.createElement("button");
+        button.textContent = "Szavazok";
+        button.disabled = userVote !== null;
+        button.onclick = () => vote(subject);
+
+        const voteText = document.createElement("span");
+        voteText.className = "votes";
+        voteText.textContent = `${voteCount} szavazat`;
+
+        const subjectName = document.createElement("span");
+        subjectName.textContent = subject;
+
+        div.appendChild(subjectName);
+        div.appendChild(voteText);
+        div.appendChild(button);
+
+        subjectList.appendChild(div);
+      });
+
+      if (userVote) {
+        votedInfo.textContent = `Már szavaztál erre a tantárgyra: "${userVote}". Köszönjük!`;
+      } else {
+        votedInfo.textContent = "";
+      }
+    }
+
+    function vote(subject) {
+      const userVote = getUserVote();
+      if (userVote) {
+        alert("Már szavaztál! Egy ember csak egy tantárgyra szavazhat.");
+        return;
+      }
+
+      const votes = loadVotes();
+      votes[subject] = (votes[subject] || 0) + 1;
+      saveVotes(votes);
+      setUserVote(subject);
+      renderSubjects();
+    }
+
+    window.vote = vote;
+
+    renderSubjects();
+  </script>
+</body>
+</html>
